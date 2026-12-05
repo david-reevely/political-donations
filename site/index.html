@@ -16,10 +16,15 @@ button{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top{background:#fff;border-bottom:1px solid var(--line)}
 .top-in{max-width:1240px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
+.lockup{display:flex;align-items:center;gap:18px}
+.logo{display:inline-flex}
+.logo img{display:block;height:28px;width:auto}
+.rule{width:1px;height:34px;background:#D6D6D1}
 .brand{display:flex;flex-direction:column;gap:2px}
 .brand b{font-size:16px}
-.brand span{font-size:12px;color:var(--mut)}
-.search{flex:1 1 380px;display:flex;gap:8px}
+.dataline{font-size:12px;color:var(--mut)}
+.dataline.m{display:none}
+.search{flex:1 1 340px;display:flex;gap:8px}
 .search input{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:16px;border:1px solid var(--bd);border-radius:6px;background:#fff}
 .search button{height:44px;padding:0 20px;font:inherit;font-size:15px;font-weight:600;color:#fff;background:var(--ink);border:0;border-radius:6px;cursor:pointer}
 main{max-width:1240px;margin:0 auto;padding:28px 32px 64px;display:flex;flex-direction:column;gap:24px}
@@ -137,6 +142,14 @@ h1{margin:0;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size
 .welcome p{margin:0;max-width:720px;font-size:15px;line-height:1.55;color:var(--ink2)}
 @media (max-width:700px){
 .top-in,main{padding-left:16px;padding-right:16px}
+.top-in{padding-top:12px;padding-bottom:12px;gap:10px}
+.lockup{gap:12px}
+.logo img{height:22px}
+.rule{height:22px}
+.brand b{font-size:15px}
+.brand .dataline{display:none}
+.dataline.m{display:block;flex-basis:100%}
+.search{flex-basis:100%}
 main{padding-top:20px;gap:18px}
 h1,.phead h1{font-size:30px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -170,12 +183,17 @@ h1,.phead h1{font-size:30px}
 <body>
 <header class="top">
 <div class="top-in">
-<div class="brand"><b>Donation search</b><span id="dataline">Elections Canada contributions, as filed</span></div>
+<div class="lockup">
+<a class="logo" href="https://thelogic.co"><img src="./the-logic-logo.svg" alt="The Logic" width="128" height="28"></a>
+<span class="rule" aria-hidden="true"></span>
+<div class="brand"><b>Donation search</b><span class="dataline">Elections Canada contributions, as filed</span></div>
+</div>
 <form class="search" id="f" role="search">
 <label for="q" class="sr">Contributor surname</label>
 <input id="q" type="search" autocomplete="off" placeholder="Surname, e.g. Okafor or Okafor Daniel Ottawa">
 <button type="submit">Search</button>
 </form>
+<span class="dataline m" aria-hidden="true">Elections Canada contributions, as filed</span>
 </div>
 </header>
 <main id="results">
@@ -418,8 +436,8 @@ h1,.phead h1{font-size:30px}
     var b = /^(\d{4})-(\d{2})-(\d{2})/.exec(m.built || "");
     var built = b ? MONTHS[+b[2] - 1] + " " + (+b[3]) + ", " + b[1] : m.built;
     var recs = m.rows >= 1e6 ? (m.rows / 1e6).toFixed(1) + "M" : m.rows.toLocaleString();
-    document.getElementById("dataline").textContent =
-      "Elections Canada contributions, as filed · built " + built + " · " + recs + " records";
+    var line = "Elections Canada contributions, as filed · built " + built + " · " + recs + " records";
+    document.querySelectorAll(".dataline").forEach(function (el) { el.textContent = line; });
     var u = readUrl();
     state.view = u.view; state.collapse = !u.raw;
     if (u.q) { qInput.value = u.q; runSearch(u.q, { sel: u.sel }); }
