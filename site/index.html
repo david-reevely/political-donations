@@ -3,77 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contributor donation search</title>
+<title>Donation search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
-body{margin:0;padding:1.2rem 1.5rem 4rem;color:#1a1a1a;max-width:1100px;}
-h1{font-size:1.15rem;margin:0 0 .8rem;}
-form{margin-bottom:1rem;}
-input[type=text]{font-size:1rem;padding:.45rem .6rem;width:24rem;max-width:70vw;
-  border:1px solid #888;border-radius:4px;}
-button{font-size:1rem;padding:.45rem .9rem;margin-left:.4rem;cursor:pointer;}
-.note{color:#555;font-size:.85rem;margin:.3rem 0 1rem;}
-table{border-collapse:collapse;width:100%;font-size:.86rem;margin:.3rem 0 1.4rem;}
-th,td{text-align:left;padding:.3rem .55rem;border-bottom:1px solid #e2e2e2;vertical-align:top;}
-th{background:#f4f4f4;border-bottom:1px solid #ccc;}
-td.num,th.num{text-align:right;white-space:nowrap;}
-.grp{margin-top:1.6rem;}
-.grp h2{font-size:.98rem;margin:0 0 .2rem;}
-.grp .meta{color:#555;font-size:.82rem;margin:0 0 .4rem;}
-.summary th,.summary td{font-size:.84rem;}
-.summary td:first-child,.summary th:first-child{width:1.6rem;text-align:center;}
-.summary tr.sel{background:#eef6ff;}
-.summary input.pick{cursor:pointer;}
-.tot{font-weight:600;}
-.warn{background:#fff7e6;border:1px solid #f0c674;padding:.5rem .7rem;border-radius:4px;
-  font-size:.85rem;margin:.5rem 0 1rem;}
-.viewbar{margin:.1rem 0 .6rem;}
-.viewbar a{display:inline-block;padding:.32rem .75rem;border:1px solid #bbb;text-decoration:none;
-  color:#333;border-radius:4px;margin-right:.35rem;font-size:.88rem;}
-.viewbar a.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.ctrl{display:inline-block;margin:0 0 1rem .1rem;font-size:.85rem;color:#333;cursor:pointer;}
-.ctrl .hint{color:#888;}
-.legend{font-size:.82rem;color:#444;margin:.1rem 0 .7rem;}
-.legend span{display:inline-block;margin-right:.9rem;white-space:nowrap;}
-.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.28rem;
-  position:relative;top:.05rem;}
-table.chrono tr.party td:first-child{border-left:4px solid currentColor;}
-table.chrono td{font-variant-numeric:tabular-nums;}
-.filing details{font-size:.8rem;}
-.filing summary{cursor:pointer;color:#0645ad;white-space:nowrap;}
-.filing ul{margin:.3rem 0;padding-left:1rem;}
-.filing .ent{color:#777;}
-.foot{color:#888;font-size:.78rem;margin-top:2rem;border-top:1px solid #eee;padding-top:.6rem;}
-.status{color:#555;font-size:.9rem;}
-.err{color:#a4243b;}
+:root{--ink:#1A1A1A;--ink2:#3D3D3A;--mut:#5C5C58;--line:#E4E4E0;--line2:#EDEDE9;--bd:#BDBDB8;--bg:#FAFAF8;--sel:#F2F2EE;--soft:#F7F7F4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+a{color:var(--ink)}
+button{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand b{font-size:16px}
+.brand span{font-size:12px;color:var(--mut)}
+.search{flex:1 1 380px;display:flex;gap:8px}
+.search input{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:16px;border:1px solid var(--bd);border-radius:6px;background:#fff}
+.search button{height:44px;padding:0 20px;font:inherit;font-size:15px;font-weight:600;color:#fff;background:var(--ink);border:0;border-radius:6px;cursor:pointer}
+main{max-width:1240px;margin:0 auto;padding:28px 32px 64px;display:flex;flex-direction:column;gap:24px}
+.status{margin:0;color:var(--mut);font-size:15px}
+.err{color:#A4243B}
+.intro{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+h1{margin:0;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:36px;line-height:1.15}
+.intro p{margin:0;max-width:760px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.warn{background:#FFF7E6;border:1px solid #F0C674;padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.5}
+.suggest{display:flex;align-items:center;gap:12px 20px;padding:16px 20px;background:#fff;border:1px solid #D6D6D1;border-radius:8px}
+.suggest svg{flex:none}
+.suggest p{margin:0;font-size:14px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--mut)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.tablebox{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+.picker{width:100%;min-width:860px;border-collapse:collapse;font-size:14px}
+.picker th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--line)}
+.picker td{padding:16px;border-bottom:1px solid var(--line2);vertical-align:top}
+.picker tbody tr:last-child td{border-bottom:0}
+.picker .ck{width:48px;padding-left:20px;padding-right:0}
+.picker td:last-child,.picker th:last-child{padding-right:20px}
+.picker tr.sel{background:var(--sel)}
+.picker input{width:18px;height:18px;accent-color:var(--ink);margin:0;cursor:pointer}
+.picker label{cursor:pointer}
+.picker .num{text-align:right}
+.mixcell{width:170px}
+.mix{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px}
+.mix.big{height:14px;margin-top:0}
+.mix span{display:block;height:100%}
+.sub{margin-top:3px;font-size:12px;color:var(--mut)}
+.num{text-align:right}
+.strong{font-weight:600}
+.muted{color:var(--mut)}
+.dim{color:var(--ink2)}
+.small{font-size:13px}
+.selbar{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;background:var(--ink);color:#fff;border-radius:8px}
+.selbar p{margin:0;flex:1 1 360px;font-size:15px}
+.selbar button{height:44px;padding:0 18px;font:inherit;font-size:14px;border-radius:6px;cursor:pointer}
+.ghost-dark{color:#fff;background:transparent;border:1px solid #8A8A85}
+.light{font-weight:600;color:var(--ink);background:#fff;border:0}
+.light:disabled{opacity:.55;cursor:default}
+.foot-note{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:14px;color:var(--ink2);text-decoration:none}
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.pid{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.phead h1{font-size:40px;line-height:1.1}
+.place{margin:0;font-size:15px;color:var(--ink2)}
+.combo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.pill{padding:4px 10px;border:1px solid #D6D6D1;border-radius:999px;background:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;font:inherit;font-size:14px;background:#fff;border:1px solid var(--bd);border-radius:6px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tile{background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.t-l,.t-s{font-size:12px;color:var(--mut)}
+.t-v{font-size:28px;font-weight:700}
+.panels{display:flex;flex-wrap:wrap;gap:24px}
+.panel{flex:1 1 420px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel h2{margin:0;font-size:15px;font-weight:600}
+.plist{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.prow{display:flex;align-items:center;gap:10px}
+.sq{flex:none;width:10px;height:10px;border-radius:2px}
+.grow{flex:1;min-width:0}
+.pct{width:48px;text-align:right}
+.pamt{width:110px;text-align:right;font-weight:600}
+.ychart{display:grid;gap:8px;align-items:end;height:160px;border-bottom:1px solid #D6D6D1}
+.ycol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.yv{font-size:11px;color:var(--mut);white-space:nowrap}
+.ybar{width:100%;max-width:44px;display:flex;flex-direction:column}
+.ybar span{display:block}
+.yaxis{display:grid;gap:8px;margin-top:-8px;font-size:12px;color:var(--mut);text-align:center}
+.list{background:#fff;border:1px solid var(--line);border-radius:8px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.seg button{height:40px;padding:0 16px;font:inherit;font-size:14px;background:#fff;border:0;cursor:pointer}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button[aria-pressed=true]{font-weight:600;color:#fff;background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font:inherit;font-size:13px;background:#fff;border:1px solid #D6D6D1;border-radius:999px;cursor:pointer}
+.chip[aria-pressed=true]{font-weight:600;background:var(--sel);border-color:var(--ink)}
+.sortlab{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.sortlab select{height:40px;padding:0 10px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:6px;background:#fff}
+.rawtoggle{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);cursor:pointer}
+.rawtoggle input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.filtered{margin:0;padding:10px 20px 0;font-size:13px;color:var(--mut)}
+.tl{padding:0 20px 6px}
+.yhead{display:flex;justify-content:space-between;padding:18px 0 8px;font-size:13px;font-weight:700;border-bottom:1px solid var(--ink)}
+.tl-row{display:grid;grid-template-columns:76px minmax(0,1fr) 110px 120px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line2)}
+.tl-date{font-size:14px;color:var(--ink2)}
+.tl-main{min-width:0;display:flex;gap:10px;align-items:flex-start}
+.dot{flex:none;display:inline-block;width:10px;height:10px;margin-top:5px;border-radius:50%}
+.dot.sm{width:8px;height:8px;margin-top:0}
+.tl-recip{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.tl-desc{display:block;margin-top:2px;font-size:13px;color:var(--mut)}
+.tl-amt{text-align:right;font-size:15px;font-weight:600;white-space:nowrap}
+.filings{height:32px;padding:0 10px;font:inherit;font-size:13px;background:#fff;border:1px solid #D6D6D1;border-radius:6px;cursor:pointer}
+.filings[aria-expanded=true]{font-weight:600;background:var(--sel)}
+.filing-detail{margin:0 0 12px 92px;padding:12px 16px;background:var(--soft);border-radius:6px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.filing-detail p{margin:0 0 6px}
+.filing-detail ul{margin:0;padding-left:18px}
+.rg-cols{display:grid;grid-template-columns:20px minmax(0,1fr) 70px 110px 120px 24px;gap:16px;align-items:center;padding:16px 20px}
+.rg-head{padding:10px 20px;font-size:12px;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line)}
+.rg{border-bottom:1px solid var(--line)}
+.rg summary{list-style:none;cursor:pointer}
+.rg summary::-webkit-details-marker{display:none}
+.rg[open] summary{background:var(--soft)}
+.rg[open] .chev{transform:rotate(180deg)}
+.rg .dot{margin-top:0}
+.rg-body{padding:4px 20px 12px 56px}
+.rg-row{display:grid;grid-template-columns:110px minmax(0,1fr) 110px 120px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.rg-body > :last-child{border-bottom:0}
+.rg-body .filing-detail{margin-left:0}
+.rg-foot{border-top:1px solid var(--ink);font-size:15px;font-weight:700}
+.welcome p{margin:0;max-width:720px;font-size:15px;line-height:1.55;color:var(--ink2)}
+@media (max-width:700px){
+.top-in,main{padding-left:16px;padding-right:16px}
+main{padding-top:20px;gap:18px}
+h1,.phead h1{font-size:30px}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile{padding:12px 14px}
+.t-v{font-size:22px}
+.actions{width:100%}
+.btn{flex:1;justify-content:center}
+.toolbar{padding:12px 14px}
+.rawtoggle{margin-left:0}
+.selbar p{flex-basis:100%}
+.tl{padding:0 14px 6px}
+.tl-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.tl-date{grid-column:1;grid-row:1;font-size:13px;color:var(--mut)}
+.tl-amt{grid-column:2;grid-row:1}
+.tl-main{grid-column:1/-1;grid-row:2}
+.tl-fil{grid-column:1/-1;grid-row:3}
+.tl-fil:empty{display:none}
+.filing-detail{margin-left:0}
+.rg-cols{grid-template-columns:12px minmax(0,1fr) auto 18px;gap:12px;padding:14px}
+.rg-cols > :nth-child(3),.rg-cols > :nth-child(4){display:none}
+.rg-body{padding:4px 14px 12px}
+.rg-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.rg-row > :nth-child(1){grid-column:1;grid-row:1}
+.rg-row > :nth-child(4){grid-column:2;grid-row:1}
+.rg-row > :nth-child(2),.rg-row > :nth-child(3){grid-column:1/-1}
+.rg-row > :empty{display:none}
+}
 </style>
 </head>
 <body>
-<h1>Elections Canada contributor donation search</h1>
-
-<form id="f">
-  <input type="text" id="q" name="q" autocomplete="off" autofocus
-         placeholder="e.g. Smith, John  or  John Smith Ottawa">
-  <button type="submit">Search</button>
+<header class="top">
+<div class="top-in">
+<div class="brand"><b>Donation search</b><span id="dataline">Elections Canada contributions, as filed</span></div>
+<form class="search" id="f" role="search">
+<label for="q" class="sr">Contributor surname</label>
+<input id="q" type="search" autocomplete="off" placeholder="Surname, e.g. Okafor or Okafor Daniel Ottawa">
+<button type="submit">Search</button>
 </form>
-<p class="note">Search by surname (a first name or city narrows it).
-Matching is accent- and case-insensitive. Source: already-public Elections
-Canada data; contributor names are not unique identifiers, so check city /
-postal code before relying on a match.</p>
-
-<div id="results"></div>
-<div class="foot" id="foot"></div>
+</div>
+</header>
+<main id="results">
+<div class="welcome">
+<p>Search federal political contributions by the contributor's surname. Add a first name or a city to narrow it. Matching ignores accents and capitals.</p>
+</div>
+</main>
 
 <script src="./search.js"></script>
 <script src="./render.js"></script>
 <script>
 (function () {
   "use strict";
-  var state = { manifest: null, cache: {}, query: "", view: "recipient",
-                rows: [], truncated: false, selected: {}, deduped: true };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var state = {
+    manifest: null, cache: {}, query: "", rows: [], truncated: false, entries: [],
+    step: "pick", selected: {}, view: "timeline", collapse: true, party: "all", sort: "total",
+    openFilings: {}, openGroups: {}
+  };
   var results = document.getElementById("results");
-  var foot = document.getElementById("foot");
-  var SEP = "\u0000";
+  var qInput = document.getElementById("q");
 
   function setStatus(msg, isErr) {
     results.innerHTML = "<p class='status" + (isErr ? " err" : "") + "'>" + msg + "</p>";
@@ -99,80 +222,207 @@ postal code before relying on a match.</p>
     return (state.cache[b] = Search.expandShard(JSON.parse(text)));
   }
 
-  function render() {
-    results.innerHTML = Render.renderResults(state.query, state.rows, state.truncated,
-      { view: state.view, deduped: state.deduped, selected: state.selected });
-    var clear = results.querySelector(".clearsel");
-    if (clear) clear.style.display = Object.keys(state.selected).length ? "" : "none";
+  // ---- derived data ------------------------------------------------------
+  function selectedEntries() {
+    return state.entries.filter(function (e) { return state.selected[e.id]; });
+  }
+  function selectionRows() {
+    var raw = state.rows.filter(function (r) { return state.selected[Search.entryIdOf(r)]; });
+    return { raw: raw, counted: state.collapse ? Search.dedupe(raw) : raw };
+  }
+  function listedRows(counted) {
+    if (state.party === "all") return counted;
+    var keep = counted.filter(function (r) { return Search.partyFamily(r.party).key === state.party; });
+    return keep.length ? keep : counted;
   }
 
-  async function runSearch(q) {
-    state.query = q;
-    state.selected = {};
-    if (!q) { results.innerHTML = ""; return; }
-    setStatus("Searching\u2026");
+  // ---- URL state ---------------------------------------------------------
+  function updateUrl(push) {
+    var p = new URLSearchParams();
+    if (state.query) p.set("q", state.query);
+    if (state.query && state.step === "person") {
+      var ids = Object.keys(state.selected);
+      p.set("sel", ids.length === state.entries.length && ids.length > 1 ? "all" : ids.join("."));
+      if (state.view === "recipient") p.set("view", "recipient");
+    }
+    if (!state.collapse) p.set("raw", "1");
+    var url = "?" + p.toString();
+    if (url === location.search) return;
+    history[push ? "pushState" : "replaceState"]({}, "", url);
+  }
+  function readUrl() {
+    var p = new URLSearchParams(location.search);
+    return {
+      q: (p.get("q") || "").trim(), sel: p.get("sel") || "",
+      view: p.get("view") === "recipient" ? "recipient" : "timeline",
+      raw: p.get("raw") === "1"
+    };
+  }
+
+  // ---- rendering ---------------------------------------------------------
+  // Re-render, then put keyboard focus back on the control that triggered it
+  // (the markup is rebuilt, so the old element is gone).
+  function render(focusSel) {
+    renderInner();
+    if (focusSel) {
+      var el = results.querySelector(focusSel);
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+  function renderInner() {
+    if (!state.query) { results.innerHTML = ""; return; }
+    if (!state.rows.length) {
+      results.innerHTML = "<p class='status'>No contributions found for <strong>" + Render.esc(state.query) +
+        "</strong>. Try the surname alone, without first names or initials.</p>";
+      return;
+    }
+    if (state.step === "person" && selectedEntries().length) {
+      var s = selectionRows();
+      results.innerHTML = Render.renderPerson({
+        query: state.query, entries: state.entries, sel: selectedEntries(), rows: s.counted,
+        rawCount: s.raw.length, view: state.view, collapse: state.collapse, party: state.party,
+        sort: state.sort, openFilings: state.openFilings, openGroups: state.openGroups, truncated: state.truncated
+      });
+    } else {
+      state.step = "pick";
+      var sr = selectionRows();
+      var total = sr.counted.reduce(function (a, r) { return a + (r.mon || 0) + (r.nonmon || 0); }, 0);
+      results.innerHTML = Render.renderPicker({
+        query: state.query, entries: state.entries, selected: state.selected, truncated: state.truncated,
+        collapse: state.collapse, selection: { n: sr.counted.length, total: total }
+      });
+    }
+  }
+
+  function goPerson() {
+    state.step = "person"; state.party = "all"; state.openFilings = {}; state.openGroups = {};
+    updateUrl(true); render(); window.scrollTo(0, 0);
+  }
+  function goPick() {
+    state.step = "pick"; updateUrl(true); render(); window.scrollTo(0, 0);
+  }
+
+  async function runSearch(q, opts) {
+    opts = opts || {};
+    state.query = q; state.selected = {}; state.step = "pick"; state.party = "all";
+    state.openFilings = {}; state.openGroups = {};
+    if (!q) { render(); return; }
+    setStatus("Searching…");
     try {
       var res = await Search.runQuery(q, state.manifest.nbuckets, loadBucket);
+      if (state.query !== q) return;   // a newer search started meanwhile
       state.rows = res.rows; state.truncated = res.truncated;
+      state.entries = Search.buildEntries(state.rows, state.collapse);
+      if (opts.sel === "all") {
+        state.entries.forEach(function (e) { state.selected[e.id] = true; });
+      } else if (opts.sel) {
+        opts.sel.split(".").forEach(function (id) {
+          if (state.entries.some(function (e) { return e.id === id; })) state.selected[id] = true;
+        });
+      }
+      if (state.entries.length === 1) state.selected[state.entries[0].id] = true;
+      if (Object.keys(state.selected).length && (opts.sel || state.entries.length === 1)) state.step = "person";
+      updateUrl(!!opts.push);
       render();
     } catch (e) {
       setStatus("Search failed: " + Render.esc(e.message), true);
     }
   }
 
-  function updateUrl(push) {
-    var p = new URLSearchParams();
-    if (state.query) p.set("q", state.query);
-    p.set("view", state.view);
-    history[push ? "pushState" : "replaceState"]({}, "", "?" + p.toString());
+  // ---- actions -----------------------------------------------------------
+  function exportCsv() {
+    var s = selectionRows();
+    var text = Render.toCsv(listedRows(s.counted), state.collapse);
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    var slug = Search.normalize(state.query).replace(/ /g, "-") || "search";
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
+    a.download = "donations-" + slug + "-" + stamp + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function copyLink(btn) {
+    var label = btn.querySelector("span");
+    function say(t) { label.textContent = t; setTimeout(function () { label.textContent = "Copy link"; }, 2000); }
+    try {
+      navigator.clipboard.writeText(location.href).then(function () { say("Copied"); }, function () { say("Copy failed"); });
+    } catch (e) { say("Copy failed"); }
   }
 
-  // Delegated handlers on the persistent results container.
   results.addEventListener("change", function (ev) {
     var t = ev.target;
-    if (t.id === "dedupe") { state.deduped = t.checked; render(); return; }
-    if (t.classList && t.classList.contains("pick")) {
-      var tr = t.closest("tr");
-      var key = tr.dataset.name + SEP + tr.dataset.city + SEP + tr.dataset.prov;
-      if (t.checked) state.selected[key] = true; else delete state.selected[key];
-      render();
+    if (t.classList.contains("pick")) {
+      if (t.checked) state.selected[t.dataset.id] = true; else delete state.selected[t.dataset.id];
+      render("#pick-" + t.dataset.id);
+    } else if (t.id === "rawToggle") {
+      state.collapse = !t.checked; state.openFilings = {};
+      state.entries = Search.buildEntries(state.rows, state.collapse);
+      updateUrl(false); render("#rawToggle");
+    } else if (t.id === "sort") {
+      state.sort = t.value; render("#sort");
     }
   });
+
   results.addEventListener("click", function (ev) {
-    var a = ev.target.closest && ev.target.closest(".viewbar a");
-    if (a) { ev.preventDefault(); state.view = a.dataset.view === "chrono" ? "chrono" : "recipient"; updateUrl(true); render(); return; }
-    var c = ev.target.closest && ev.target.closest(".clearsel");
-    if (c) { ev.preventDefault(); state.selected = {}; render(); }
+    var el = ev.target.closest("[data-act],[data-view],[data-party],[data-filings]");
+    if (!el) return;
+    if (el.dataset.view) {
+      state.view = el.dataset.view === "recipient" ? "recipient" : "timeline";
+      updateUrl(false); render("[data-view='" + state.view + "']"); return;
+    }
+    if (el.dataset.party) { state.party = el.dataset.party; render("[data-party='" + state.party + "']"); return; }
+    if (el.dataset.filings) {
+      var id = el.dataset.filings;
+      if (state.openFilings[id]) delete state.openFilings[id]; else state.openFilings[id] = true;
+      render("[data-filings='" + id + "']"); return;
+    }
+    var act = el.dataset.act;
+    if (act === "back") { ev.preventDefault(); goPick(); }
+    else if (act === "view") { if (Object.keys(state.selected).length) goPerson(); }
+    else if (act === "all") {
+      ev.preventDefault();
+      state.entries.forEach(function (e) { state.selected[e.id] = true; });
+      goPerson();
+    }
+    else if (act === "clear") { state.selected = {}; render(".pick"); }
+    else if (act === "csv") exportCsv();
+    else if (act === "copy") copyLink(el);
   });
+
+  // Remember which recipient groups are open so a re-render keeps them.
+  results.addEventListener("toggle", function (ev) {
+    var d = ev.target;
+    if (d.classList && d.classList.contains("rg")) state.openGroups[d.dataset.gkey] = d.open;
+  }, true);
 
   document.getElementById("f").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    state.query = document.getElementById("q").value.trim();
-    updateUrl(true);
-    runSearch(state.query);
+    runSearch(qInput.value.trim(), { push: true });
   });
 
   window.addEventListener("popstate", function () {
-    var p = new URLSearchParams(location.search);
-    state.view = p.get("view") === "chrono" ? "chrono" : "recipient";
-    var q = (p.get("q") || "").trim();
-    document.getElementById("q").value = q;
-    runSearch(q);
+    var u = readUrl();
+    qInput.value = u.q;
+    state.view = u.view; state.collapse = !u.raw;
+    runSearch(u.q, { sel: u.sel });
   });
 
-  // ---- init --------------------------------------------------------------
+  // ---- start -------------------------------------------------------------
   if (typeof DecompressionStream === "undefined") {
-    setStatus("This tool needs a current browser (gzip decompression support).", true);
+    setStatus("This tool needs a current browser (one with gzip decompression support).", true);
     return;
   }
   fetch("./manifest.json").then(function (r) { return r.json(); }).then(function (m) {
     state.manifest = m;
-    foot.textContent = "Data built " + m.built + " \u00b7 " +
-      m.rows.toLocaleString() + " contribution records \u00b7 " + m.source;
-    var p = new URLSearchParams(location.search);
-    state.view = p.get("view") === "chrono" ? "chrono" : "recipient";
-    var q = (p.get("q") || "").trim();
-    if (q) { document.getElementById("q").value = q; runSearch(q); }
+    var b = /^(\d{4})-(\d{2})-(\d{2})/.exec(m.built || "");
+    var built = b ? MONTHS[+b[2] - 1] + " " + (+b[3]) + ", " + b[1] : m.built;
+    var recs = m.rows >= 1e6 ? (m.rows / 1e6).toFixed(1) + "M" : m.rows.toLocaleString();
+    document.getElementById("dataline").textContent =
+      "Elections Canada contributions, as filed · built " + built + " · " + recs + " records";
+    var u = readUrl();
+    state.view = u.view; state.collapse = !u.raw;
+    if (u.q) { qInput.value = u.q; runSearch(u.q, { sel: u.sel }); }
   }).catch(function (e) {
     setStatus("Couldn't load the data index (manifest.json): " + Render.esc(e.message), true);
   });

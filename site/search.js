@@ -112,16 +112,183 @@
   }
 
   // ---- party colours (mirror of app.py) ----------------------------------
-  var PARTY_RULES = [
-    ["liberal", "#b03030"], ["conservative", "#1a3a63"], ["bloc", "#1f93c9"],
-    ["green", "#2e7d32"], ["new democratic", "#c0560a"], ["ndp", "#c0560a"]
+  // ---- party families ----------------------------------------------------
+  // The five main parties get a fixed colour and short label (historical name
+  // variants fold in by substring); everything else is grey under its own name.
+  var FAMILIES = [
+    { key: "lib", match: "liberal", label: "Liberal", color: "#B03030" },
+    { key: "con", match: "conservative", label: "Conservative", color: "#1A3A63" },
+    { key: "bloc", match: "bloc", label: "Bloc Québécois", color: "#1F93C9" },
+    { key: "grn", match: "green", label: "Green", color: "#2E7D32" },
+    { key: "ndp", match: "new democratic", label: "NDP", color: "#C0560A" },
+    { key: "ndp", match: "ndp", label: "NDP", color: "#C0560A" }
   ];
-  function partyColor(party) {
+  var OTHER_COLOR = "#8A8A85";
+  var FAMILY_ORDER = ["lib", "con", "bloc", "grn", "ndp"];
+
+  function partyFamily(party) {
     var p = (party || "").toLowerCase();
-    for (var i = 0; i < PARTY_RULES.length; i++) {
-      if (p.indexOf(PARTY_RULES[i][0]) !== -1) return PARTY_RULES[i][1];
+    for (var i = 0; i < FAMILIES.length; i++) {
+      var f = FAMILIES[i];
+      if (p.indexOf(f.match) !== -1) return { key: f.key, label: f.label, color: f.color };
     }
-    return "#000000";
+    var label = (party || "").trim() || "No party";
+    return { key: "o:" + normalize(label), label: label, color: OTHER_COLOR };
+  }
+  function partyColor(party) { return partyFamily(party).color; }
+
+  // Sum amounts by party family; biggest first, main parties before others on ties.
+  function partyMix(rows) {
+    var m = {};
+    rows.forEach(function (r) {
+      var f = partyFamily(r.party);
+      var b = m[f.key] || (m[f.key] = { key: f.key, label: f.label, color: f.color, amt: 0 });
+      b.amt += (r.mon || 0) + (r.nonmon || 0);
+    });
+    var out = Object.keys(m).map(function (k) { return m[k]; });
+    out.sort(function (a, b) {
+      return (b.amt - a.amt) || (rank(a.key) - rank(b.key));
+    });
+    function rank(k) { var i = FAMILY_ORDER.indexOf(k); return i === -1 ? 99 : i; }
+    return out;
+  }
+
+  // ---- contributor entries -----------------------------------------------
+  // An entry is one contributor as recorded: the same name, city, province and
+  // postal code once case, accents and punctuation are ignored. A person who
+  // moved, or whose name was keyed differently, shows up as several entries;
+  // the picker lets the reader decide which belong together.
+
+  function fmtPostal(p) {
+    var s = (p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return s.length === 6 ? s.slice(0, 3) + " " + s.slice(3) : s;
+  }
+  function entryKeyOf(r) {
+    return [normalize(r.name), normalize(r.city), (r.prov || "").trim().toUpperCase(),
+      fmtPostal(r.postal)].join("|");
+  }
+  function entryIdOf(r) { return fnv1a32(entryKeyOf(r)).toString(36); }
+
+  function isAllCaps(s) { return /[A-Z]/.test(s) && s === s.toUpperCase(); }
+
+  // Most frequent spelling, preferring one that isn't all capitals.
+  function bestVariant(counts) {
+    var keys = Object.keys(counts);
+    keys.sort(function (a, b) {
+      return (isAllCaps(a) - isAllCaps(b)) || (counts[b] - counts[a]) || a.localeCompare(b);
+    });
+    return keys;
+  }
+
+  function titleCase(s) {
+    return s.toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, function (m, p, c) {
+      return p + c.toUpperCase();
+    });
+  }
+
+  // "Okafor, Daniel J" -> "Daniel J Okafor". Names without a comma (businesses,
+  // pre-2004 records) are left in their recorded order.
+  function personName(raw) {
+    var s = (raw || "").trim();
+    if (isAllCaps(s)) s = titleCase(s);
+    var i = s.indexOf(",");
+    if (i === -1) return s;
+    var last = s.slice(0, i).trim(), given = s.slice(i + 1).trim();
+    return given ? given + " " + last : last;
+  }
+
+  function parseName(raw) {
+    var n = normalize(raw), s = (raw || "");
+    var i = s.indexOf(",");
+    if (i === -1) {
+      var t = n.split(" ");
+      return { last: t[t.length - 1] || "", first: t.length > 1 ? t[0] : "" };
+    }
+    var given = normalize(s.slice(i + 1)).split(" ").filter(Boolean);
+    return { last: normalize(s.slice(0, i)), first: given[0] || "" };
+  }
+
+  function yearOf(r) { var y = parseInt((r.date || "").slice(0, 4), 10); return isNaN(y) ? null : y; }
+
+  // rows: raw (not deduplicated) rows. collapse: whether totals should count
+  // duplicate filings once. Returns entries sorted by total, largest first.
+  function buildEntries(rows, collapse) {
+    var m = {};
+    rows.forEach(function (r) {
+      var k = entryKeyOf(r);
+      (m[k] || (m[k] = [])).push(r);
+    });
+    var out = Object.keys(m).map(function (k) {
+      var raw = m[k], names = {}, cities = {};
+      raw.forEach(function (r) {
+        names[r.name] = (names[r.name] || 0) + 1;
+        if (r.city) cities[r.city] = (cities[r.city] || 0) + 1;
+      });
+      var nameOrder = bestVariant(names);
+      var counted = collapse ? dedupe(raw) : raw;
+      var mon = 0, nonmon = 0, minY = null, maxY = null, latest = "";
+      counted.forEach(function (r) {
+        mon += r.mon || 0; nonmon += r.nonmon || 0;
+        var y = yearOf(r);
+        if (y !== null) { minY = minY === null ? y : Math.min(minY, y); maxY = maxY === null ? y : Math.max(maxY, y); }
+        if ((r.date || "") > latest) latest = r.date;
+      });
+      var first = raw[0];
+      return {
+        key: k, id: fnv1a32(k).toString(36), rows: raw,
+        name: nameOrder[0], variants: nameOrder.slice(1),
+        city: bestVariant(cities)[0] || "", prov: (first.prov || "").trim().toUpperCase(),
+        postal: fmtPostal(first.postal), parsed: parseName(nameOrder[0]),
+        n: counted.length, raw: raw.length, mon: mon, nonmon: nonmon,
+        minYear: minY, maxYear: maxY, latest: latest, mix: partyMix(counted),
+        suggestWith: [], samePostalAs: []
+      };
+    });
+    out.sort(function (a, b) { return (b.mon + b.nonmon) - (a.mon + a.nonmon) || b.n - a.n; });
+    annotateMatches(out);
+    return out;
+  }
+
+  // Entries that share a postal code and the same surname and first given name
+  // are probably one person keyed two ways; suggest them together. Entries that
+  // share a postal code but not a first name (a household, often) are only
+  // flagged, never suggested.
+  function annotateMatches(entries) {
+    var byPostal = {};
+    entries.forEach(function (e) {
+      if (e.postal) (byPostal[e.postal] || (byPostal[e.postal] = [])).push(e);
+    });
+    var suggestions = [];
+    Object.keys(byPostal).forEach(function (pc) {
+      var group = byPostal[pc];
+      if (group.length < 2) return;
+      var clusters = [];
+      group.forEach(function (e) {
+        var home = null;
+        for (var i = 0; i < clusters.length; i++) {
+          var c = clusters[i][0].parsed;
+          if (c.last && c.last === e.parsed.last && c.first && c.first === e.parsed.first) { home = clusters[i]; break; }
+        }
+        if (home) home.push(e); else clusters.push([e]);
+      });
+      clusters.forEach(function (c) {
+        if (c.length > 1) {
+          var ids = c.map(function (e) { return e.id; });
+          c.forEach(function (e) { e.suggestWith = ids.filter(function (x) { return x !== e.id; }); });
+          var others = group.filter(function (e) { return c.indexOf(e) === -1; });
+          suggestions.push({ postal: pc, city: c[0].city, entries: c, others: others });
+        }
+      });
+      if (clusters.length > 1) {
+        group.forEach(function (e) {
+          clusters.forEach(function (c) {
+            if (c.indexOf(e) === -1) e.samePostalAs.push(personName(c[0].name));
+          });
+        });
+      }
+    });
+    entries.suggestions = suggestions;
+    return suggestions;
   }
 
   function summarize(rows) {
@@ -239,7 +406,10 @@
     normalize: normalize, fnv1a32: fnv1a32, tokenize: tokenize,
     queryBuckets: queryBuckets, expandShard: expandShard, matchRow: matchRow,
     runQuery: runQuery, partyColor: partyColor, summarize: summarize,
-    groupByRecipient: groupByRecipient, sortChrono: sortChrono, dedupe: dedupe
+    groupByRecipient: groupByRecipient, sortChrono: sortChrono, dedupe: dedupe,
+    partyFamily: partyFamily, partyMix: partyMix, fmtPostal: fmtPostal,
+    entryKeyOf: entryKeyOf, entryIdOf: entryIdOf, buildEntries: buildEntries,
+    personName: personName, yearOf: yearOf, FAMILY_ORDER: FAMILY_ORDER
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;
