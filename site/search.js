@@ -246,7 +246,25 @@
     });
     out.sort(function (a, b) { return (b.mon + b.nonmon) - (a.mon + a.nonmon) || b.n - a.n; });
     annotateMatches(out);
-    return out;
+    return groupSuggested(out);
+  }
+
+  // Keep the entries of each suggested match next to each other, at the
+  // position of the highest-ranked one, so the picker can bracket them.
+  function groupSuggested(entries) {
+    var placed = {}, res = [];
+    (entries.suggestions || []).forEach(function (sg) {
+      sg.entries.sort(function (a, b) { return entries.indexOf(a) - entries.indexOf(b); });
+    });
+    entries.forEach(function (e) {
+      if (placed[e.id]) return;
+      var sg = (entries.suggestions || []).filter(function (s) { return s.entries.indexOf(e) !== -1; })[0];
+      (sg ? sg.entries : [e]).forEach(function (x) {
+        if (!placed[x.id]) { placed[x.id] = true; res.push(x); }
+      });
+    });
+    res.suggestions = entries.suggestions || [];
+    return res;
   }
 
   // Entries that share a postal code and the same surname and first given name
