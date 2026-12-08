@@ -25,9 +25,10 @@ button,input,select{font:inherit;color:inherit}
 .top{border-bottom:1px solid var(--rule)}
 .top-in{max-width:1180px;margin:0 auto;padding:16px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
 .lockup{display:flex;align-items:center;gap:18px}
-.logo{display:inline-flex}.logo img{display:block;height:28px;width:auto}
-.rule{width:1px;height:34px;background:var(--rule)}
+.logo{display:inline-flex}.logo img{display:block;height:42px;width:auto}
+.rule{width:1px;height:44px;background:var(--rule)}
 .brand{display:flex;flex-direction:column;gap:2px}.brand b{font-size:16px}
+.home{color:var(--ink);text-decoration:none}.home:hover{color:var(--ink);text-decoration:underline}
 .dataline{font-size:13px;color:var(--mut)}.dataline.m{display:none}
 .search{flex:1 1 320px;display:flex;gap:8px}
 .search input{flex:1;min-width:0;height:44px;padding:0 14px;font-size:16px;border:1px solid var(--bd);border-radius:4px;background:#fff}
@@ -126,7 +127,7 @@ h1{margin:0;font-family:var(--serif);font-weight:600;font-size:46px;line-height:
 @media (max-width:700px){
 .top-in,main{padding-left:16px;padding-right:16px}
 .top-in{padding-top:12px;padding-bottom:12px;gap:10px}
-.lockup{gap:12px}.logo img{height:22px}.rule{height:22px}.brand b{font-size:15px}
+.lockup{gap:12px}.logo img{height:33px}.rule{height:33px}.brand b{font-size:15px}
 .brand .dataline{display:none}.dataline.m{display:block;flex-basis:100%}
 .search{flex-basis:100%}.search button{padding:0 16px}
 main{padding-top:16px;gap:22px}
@@ -163,9 +164,9 @@ h1{font-size:34px}.phead h1{font-size:38px}
 <header class="top">
 <div class="top-in">
 <div class="lockup">
-<a class="logo" href="https://thelogic.co"><img src="./the-logic-logo.svg" alt="The Logic" width="128" height="28"></a>
+<a class="logo" href="https://thelogic.co"><img src="./the-logic-logo.svg" alt="The Logic" width="192" height="42"></a>
 <span class="rule" aria-hidden="true"></span>
-<div class="brand"><b>Donation search</b><span class="dataline">Federal contributions as filed with Elections Canada.</span></div>
+<div class="brand"><b><a class="home" href="./">Donation search</a></b><span class="dataline">Federal contributions as filed with Elections Canada.</span></div>
 </div>
 <form class="search" id="f" role="search">
 <label for="q" class="sr">Contributor surname</label>
