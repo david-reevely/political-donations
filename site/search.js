@@ -111,7 +111,6 @@
     return { rows: out.slice(0, RESULT_LIMIT), truncated: truncated };
   }
 
-  // ---- party colours (mirror of app.py) ----------------------------------
   // ---- party families ----------------------------------------------------
   // The five main parties get a fixed colour and short label (historical name
   // variants fold in by substring); everything else is grey under its own name.
@@ -123,7 +122,7 @@
     { key: "ndp", match: "new democratic", label: "NDP", color: "#C0560A" },
     { key: "ndp", match: "ndp", label: "NDP", color: "#C0560A" }
   ];
-  var OTHER_COLOR = "#8A8A85";
+  var OTHER_COLOR = "#8A8F8E";
   var FAMILY_ORDER = ["lib", "con", "bloc", "grn", "ndp"];
 
   function partyFamily(party) {
@@ -403,14 +402,12 @@
         (leadIndex[k] || (leadIndex[k] = [])).push(r);
       }
     });
-    var dropped = [];
     var keep = stage1.filter(function (r) {
       if (isDirected(r) && entitySide(r) === "party") {
         var k = [r.date, cents(r.mon), cents(r.nonmon)].join("\u0000");
         var ls = leadIndex[k];
         if (ls && ls.length) {
           ls[0].merged = ls[0].merged.concat(r.merged);
-          dropped.push(r);
           return false;
         }
       }
